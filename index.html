@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Port Scan Incident Report Generator</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f4f6f8; margin: 0; padding: 20px; color: #333; }
+        .container { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; max-width: 1600px; margin: auto; }
+        .form-section, .output-section { background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        h1, h2 { color: #1a253c; border-bottom: 2px solid #e9ecef; padding-bottom: 10px; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; color: #555; }
+        input[type="text"], textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; font-size: 14px; }
+        textarea { resize: vertical; min-height: 80px; font-family: "Courier New", Courier, monospace;}
+        .output-box { position: relative; margin-bottom: 20px; }
+        .output-box textarea { height: 150px; background-color: #fdfdfd; }
+        #titleOutput { height: 40px !important; }
+        .main-button { width: 100%; padding: 12px; font-size: 16px; font-weight: bold; color: #fff; background-color: #007bff; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.2s; }
+        .main-button:hover { background-color: #0056b3; }
+        .copy-button { position: absolute; top: 10px; right: 10px; padding: 5px 10px; font-size: 12px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .copy-button:hover { background-color: #218838; }
+        fieldset { border: 1px solid #ddd; border-radius: 5px; padding: 15px; margin-bottom: 20px; }
+        legend { font-weight: bold; color: #0056b3; }
+    </style>
+</head>
+<body>
+
+<h1>Port Scan Incident Report Generator</h1>
+<div class="container">
+    <div class="form-section">
+        <h2>Incident Details Form</h2>
+        
+        <fieldset>
+            <legend>Alert Details</legend>
+            <div class="input-group"><label for="alertId">Sentinel Incident Number</label><input type="text" id="alertId" placeholder="e.g., 7606"></div>
+            <div class="input-group"><label for="creationTime">Creation Time</label><input type="text" id="creationTime" placeholder="e.g., 08/16/25, 10:15 PM IST"></div>
+            <div class="input-group"><label for="sourceIp">Source IP</label><input type="text" id="sourceIp" placeholder="e.g., 89.248.163.133"></div>
+            <div class="input-group"><label for="destinationIp">Primary Destination IP</label><input type="text" id="destinationIp" placeholder="e.g., 10.0.1.188"></div>
+        </fieldset>
+
+        <fieldset>
+            <legend>IP Reputation Details</legend>
+            <div class="input-group"><label for="isp">ISP</label><input type="text" id="isp" placeholder="e.g., FiberXpress BV"></div>
+            <div class="input-group"><label for="location">Location</label><input type="text" id="location" placeholder="e.g., Noord-Holland, Netherlands"></div>
+            <div class="input-group"><label for="vtReport">VirusTotal Report</label><textarea id="vtReport" placeholder="e.g., 4/94 security vendors flagged this IP address as malicious"></textarea></div>
+            <div class="input-group"><label for="abuseDbReport">AbuseIPDB Report</label><textarea id="abuseDbReport" placeholder="e.g., This IP address has been reported a total of 371 times..."></textarea></div>
+            <div class="input-group"><label for="ipVoidRatio">IPVOID Detection Count</label><input type="text" id="ipVoidRatio" placeholder="e.g., 1/93"></div>
+            <div class="input-group"><label for="greynoiseInfo">GREYNOISE Information</label><textarea id="greynoiseInfo" placeholder="Paste Greynoise findings here"></textarea></div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Log & Scan Summary</legend>
+            <div class="input-group"><label for="totalEvents">Total Events (from Source IP)</label><input type="text" id="totalEvents" placeholder="e.g., 1986"></div>
+            <div class="input-group"><label for="totalPorts">Total Ports Scanned</label><input type="text" id="totalPorts" placeholder="e.g., 1986"></div>
+            <div class="input-group"><label for="scanDuration">Scan Duration (in minutes)</label><input type="text" id="scanDuration" placeholder="e.g., 5"></div>
+            <div class="input-group"><label for="portRanges">Port Range Includes</label><input type="text" id="portRanges" placeholder="e.g., 5060, 5201 etc."></div>
+            <div class="input-group"><label for="portRangeDescription">Port Range Description</label><input type="text" id="portRangeDescription" placeholder="e.g., All High ranges ports, Common ports"></div>
+        </fieldset>
+
+        <fieldset>
+            <legend>First Scan Event</legend>
+            <div class="input-group"><label for="firstScanTime">First Scan Time</label><input type="text" id="firstScanTime" placeholder="e.g., 2025-08-16, 10:00 PM IST"></div>
+            <div class="input-group"><label for="firstScanPorts">Attempted Ports in First Scan</label><input type="text" id="firstScanPorts" placeholder="e.g., 970"></div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Second Scan Event (Optional)</legend>
+            <div class="input-group"><label for="secondScanTime">Second Scan Time</label><input type="text" id="secondScanTime" placeholder="(Leave blank if none)"></div>
+            <div class="input-group"><label for="secondScanPorts">Attempted Ports in Second Scan</label><input type="text" id="secondScanPorts" placeholder="e.g., 1016"></div>
+        </fieldset>
+        
+        <fieldset>
+            <legend>Observations (7-day lookback)</legend>
+            <div class="input-group"><label for="allowedDestIps">Destination IP(s) with 'Allow' Events</label><textarea id="allowedDestIps" placeholder="Use comma for multiple IPs"></textarea></div>
+            <div class="input-group"><label for="allowedEventsCount">Count of 'Allow' Events</label><input type="text" id="allowedEventsCount" placeholder="e.g., 1986"></div>
+            <div class="input-group"><label for="deniedDestIps">Destination IP(s) with 'Deny' Events</label><textarea id="deniedDestIps" placeholder="Use comma for multiple IPs"></textarea></div>
+            <div class="input-group"><label for="deniedEventsCount">Count of 'Deny' Events</label><input type="text" id="deniedEventsCount" placeholder="e.g., 0"></div>
+            <div class="input-group"><label for="additionalInfo">Additional Observations</label><textarea id="additionalInfo" placeholder="Enter info about domain reputation, file drops, etc."></textarea></div>
+            <div class="input-group"><label for="previousTickets">Previous Activity Links & Notes</label><textarea id="previousTickets" placeholder="Paste links to previous tickets, resolution comments, etc."></textarea></div>
+        </fieldset>
+
+        <button class="main-button" onclick="generateReport()">Generate Report</button>
+    </div>
+
+    <div class="output-section">
+        <h2>Generated Reports</h2>
+        
+        <div class="output-box">
+            <h3>Title</h3>
+            <textarea id="titleOutput" readonly></textarea>
+            <button class="copy-button" onclick="copyText('titleOutput')">Copy</button>
+        </div>
+
+        <div class="output-box">
+            <h3>Incident Information (for Ticket)</h3>
+            <textarea id="infoOutput" readonly></textarea>
+            <button class="copy-button" onclick="copyText('infoOutput')">Copy</button>
+        </div>
+
+        <div class="output-box">
+            <h3>Incident Analysis (for Comments)</h3>
+            <textarea id="analysisOutput" readonly style="height: 500px;"></textarea>
+            <button class="copy-button" onclick="copyText('analysisOutput')">Copy</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const getValue = id => document.getElementById(id).value.trim();
+    const defang = str => (typeof str === 'string' ? str.replace(/\./g, '[.]') : str);
+
+    function generateReport() {
+        // --- Get all values from the form ---
+        const alertId = getValue('alertId');
+        const creationTime = getValue('creationTime');
+        const sourceIp = getValue('sourceIp');
+        const destinationIp = getValue('destinationIp');
+        
+        // IP Reputation values
+        const isp = getValue('isp');
+        const location = getValue('location');
+        const vtReport = getValue('vtReport');
+        const abuseDbReport = getValue('abuseDbReport');
+        const ipVoidRatio = getValue('ipVoidRatio');
+        const greynoiseInfo = getValue('greynoiseInfo');
+
+        const totalEvents = getValue('totalEvents');
+        const totalPorts = getValue('totalPorts');
+        const scanDuration = getValue('scanDuration');
+        const portRanges = getValue('portRanges');
+        const portRangeDescription = getValue('portRangeDescription'); // New field
+        
+        const firstScanTime = getValue('firstScanTime');
+        const firstScanPorts = getValue('firstScanPorts');
+        const secondScanTime = getValue('secondScanTime');
+        const secondScanPorts = getValue('secondScanPorts');
+        
+        const allowedDestIps = getValue('allowedDestIps');
+        const allowedEventsCount = getValue('allowedEventsCount');
+        const deniedDestIps = getValue('deniedDestIps');
+        const deniedEventsCount = getValue('deniedEventsCount');
+        const additionalInfo = getValue('additionalInfo');
+        const previousTickets = getValue('previousTickets');
+
+        // --- Generate Title ---
+        const titleOutput = `${alertId} - Potential port scan - ${sourceIp}`;
+        document.getElementById('titleOutput').value = titleOutput;
+
+        // --- Generate Incident Information ---
+        const infoOutput = `Hi Team,
+
+Soc Team has observed "Potential port scan"
+
+Alert Details:
+Alert ID: ${alertId}
+Priority: P3
+Creation Time : ${creationTime}
+Source IP: ${defang(sourceIp)}
+Destination IP: ${defang(destinationIp)}
+Source Application: AWS/VPC`;
+        document.getElementById('infoOutput').value = infoOutput;
+
+        // --- Generate Incident Analysis ---
+        let secondScanText = secondScanTime ? `Second Scan: ${secondScanTime}` : '';
+
+        let event2Text = (secondScanTime && secondScanPorts) ? `\nEvent 2:
+Time: ${secondScanTime}
+Attempted Ports: ${secondScanPorts}
+Destination IP: ${defang(destinationIp)}` : '';
+
+        const ipReputationText = `IP Reputation :
+ISP: ${isp} | Location : ${location}
+Virustotal : ${vtReport}
+ABUSEIPDB : ${abuseDbReport}
+IPVOID : ${ipVoidRatio} is Detection Count
+GREYNOISE : ${greynoiseInfo}`;
+
+        const previousActivityText = previousTickets
+            ? `Previous Activity:
+We have observed previous raised tickets for the IP belonging to the same subnet ${sourceIp.substring(0, sourceIp.lastIndexOf('.'))}.0/21 before and received resolution comments as:
+${previousTickets}`
+            : `Previous Activity:
+No Previous Activity`;
+            
+        const analysisOutput = `Analysis:
+Description:
+-- A port scan has been performed from address ${defang(sourceIp)} over ${totalPorts} ports to Destination ${defang(destinationIp)} within ${scanDuration} minutes. This may indicate that they are trying to identify open ports in order to penetrate a system.
+
+Total Events - ${totalEvents}
+Total Ports - ${totalPorts}
+
+First Scan : ${firstScanTime}
+${secondScanText}
+
+Event 1:
+Time: ${firstScanTime}
+Attempted Ports: ${firstScanPorts}
+Destination IP: ${defang(destinationIp)}
+${event2Text}
+
+Total Ports Scanned in ${scanDuration} minutes: ${totalPorts}
+Port Range Includes(${portRangeDescription}): ${defang(portRanges)}
+
+Observations:
+-- We have observed ${allowedEventsCount} events of 'Allow' from source IP "${defang(sourceIp)}" towards the Destination IP(s) "${defang(allowedDestIps)}" over multiple(${totalPorts}) destination ports via AWS/VPC in last 7 days.
+
+-- We have observed ${deniedEventsCount} events of 'Deny' from source IP "${defang(sourceIp)}" towards the Destination IP(s) "${defang(deniedDestIps)}" via AWS/VPC in last 7 days.
+
+-- ${additionalInfo}
+
+${ipReputationText}
+
+${previousActivityText}`;
+        document.getElementById('analysisOutput').value = analysisOutput;
+    }
+
+    function copyText(elementId) {
+        const textarea = document.getElementById(elementId);
+        textarea.select();
+        document.execCommand('copy');
+    }
+</script>
+
+</body>
+</html>
